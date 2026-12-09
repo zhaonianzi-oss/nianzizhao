@@ -11,6 +11,7 @@ export default function WorkDetail() {
   const navigate = useNavigate();
   const [visible, setVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string>('');
+  const [imageExpanded, setImageExpanded] = useState(false);
 
   const work = getArtworkById(Number(id));
 
@@ -28,8 +29,18 @@ export default function WorkDetail() {
   useEffect(() => {
     if (work) {
       setSelectedImage(work.image);
+      setImageExpanded(false);
     }
   }, [work]);
+
+  useEffect(() => {
+    if (!imageExpanded) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setImageExpanded(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [imageExpanded]);
 
   if (!work) {
     return (
@@ -151,10 +162,20 @@ export default function WorkDetail() {
                 ) : <span />}
               </div>
 
-              <div
+              <button
+                type="button"
+                onClick={() => setImageExpanded(true)}
+                aria-label="View original image"
                 style={{
+                  position: 'relative',
+                  display: 'block',
+                  width: '100%',
                   aspectRatio: '4/3',
                   overflow: 'hidden',
+                  padding: 0,
+                  border: 0,
+                  background: 'transparent',
+                  cursor: 'zoom-in',
                 }}
               >
                 <img
@@ -167,7 +188,73 @@ export default function WorkDetail() {
                     display: 'block',
                   }}
                 />
-              </div>
+                <span
+                  style={{
+                    position: 'absolute',
+                    right: '12px',
+                    bottom: '12px',
+                    padding: '6px 10px',
+                    background: 'rgba(255,255,255,0.88)',
+                    color: DEEP_PURPLE,
+                    fontFamily: 'var(--font-sans)',
+                    fontSize: '11px',
+                    letterSpacing: '0.04em',
+                    opacity: 0.8,
+                  }}
+                >
+                  Click to enlarge
+                </span>
+              </button>
+
+              {imageExpanded && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Original artwork image"
+                  onClick={() => setImageExpanded(false)}
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    zIndex: 1000,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '24px',
+                    background: 'rgba(20, 16, 24, 0.92)',
+                    cursor: 'zoom-out',
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-label="Close enlarged image"
+                    onClick={() => setImageExpanded(false)}
+                    style={{
+                      position: 'absolute',
+                      top: '20px',
+                      right: '24px',
+                      border: 0,
+                      background: 'transparent',
+                      color: '#fff',
+                      fontSize: '32px',
+                      lineHeight: 1,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ×
+                  </button>
+                  <img
+                    src={selectedImage}
+                    alt={work.titleEn}
+                    onClick={(event) => event.stopPropagation()}
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: '100%',
+                      objectFit: 'contain',
+                      cursor: 'default',
+                    }}
+                  />
+                </div>
+              )}
 
               {allImages.length > 1 && (
                 <div
