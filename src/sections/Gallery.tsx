@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { allArtworks } from '../data/artworks';
+import { artworkThumbnail } from '../lib/images';
 
 const DEEP_PURPLE = '#4a3866';
 const DEEP_PURPLE_MUTED = '#9e8fb0';
@@ -157,9 +158,10 @@ export default function Gallery() {
                           }}
                         >
                           <img
-                            src={work.image}
+                            src={artworkThumbnail(work.image)}
                             alt={work.titleEn}
                             loading="lazy"
+                            decoding="async"
                             style={{
                               width: '100%',
                               height: '100%',
@@ -202,9 +204,10 @@ export default function Gallery() {
                         }}
                       >
                         <img
-                          src={work.image}
+                          src={artworkThumbnail(work.image)}
                           alt={work.titleEn}
                           loading="lazy"
+                          decoding="async"
                           style={{
                             width: '100%',
                             height: '100%',

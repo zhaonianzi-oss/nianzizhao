@@ -1,6 +1,7 @@
 import { useParams, Link, useNavigate } from 'react-router';
 import { useState, useEffect } from 'react';
 import { getArtworkById, allArtworks } from '../data/artworks';
+import { artworkThumbnail } from '../lib/images';
 
 const DEEP_PURPLE = '#4a3866';
 const DEEP_PURPLE_MUTED = '#9e8fb0';
@@ -196,8 +197,10 @@ export default function WorkDetail() {
                       }}
                     >
                       <img
-                        src={img}
+                        src={artworkThumbnail(img)}
                         alt={`view ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       />
                     </button>
